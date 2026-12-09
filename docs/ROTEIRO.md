@@ -1,6 +1,8 @@
 # Roteiro de desenvolvimento — primeira etapa
 
 ## Comece aqui
+Leia primeiro [GUIA_INICIAL.md](GUIA_INICIAL.md), execute os testes e a demonstração Python; depois estude os dois núcleos e registre o diagnóstico usando [MODELO_DIAGNOSTICO.md](MODELO_DIAGNOSTICO.md). A referência didática não substitui a implementação do protocolo completo. Use [PROMPTS.md](PROMPTS.md) para tutoria com IA.
+
 1. Faça fork deste repositório para sua conta GitHub.
 2. Clone o fork e configure o original como upstream:
 ```bash
