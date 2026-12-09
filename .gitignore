@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+# Compilação e execução local
+/build/
+/out/
+/tmp/
+*.class
+*.o
+# Ambiente local e credenciais
+.env
+.env.*
+!.env.example
+.vscode/
