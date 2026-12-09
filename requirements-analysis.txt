@@ -1,0 +1,4 @@
+# Dependências opcionais para figuras e testes de referência estatística.
+# Faixas propostas; registrar versões efetivamente instaladas no ambiente.
+matplotlib>=3.7,<4
+numpy>=1.24,<3
