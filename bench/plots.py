@@ -11,7 +11,9 @@ Figuras (uma por núcleo e, quando faz sentido, por distribuição):
   efeito_distribuicao_* mediana versus N por distribuição, dentro de cada perfil;
   dispersao_*          todas as amostras válidas no maior N (pontos brutos).
 Em random/repeated, as amostras das sementes são agregadas nas figuras (a
-tabela summary.csv mantém cada semente separada). Toda figura de piloto leva o
+tabela summary.csv mantém cada semente separada). A execução passa antes pelo
+validador (as mesmas proteções de bench.analysis): dados reprovados não geram
+figuras, e execução interrompida exige --allow-partial. Toda figura de piloto leva o
 aviso "PILOTO" no título. Cores fixas por perfil e marcadores distintos para
 não depender só de cor; o summary.csv é a tabela de apoio.
 """
@@ -60,17 +62,20 @@ def style_axes(ax, xlabel, ylabel):
     ax.tick_params(colors=TEXT)
 
 
-def make_figures(run_dir: Path, baseline: str, fmt: str) -> list[Path]:
+def make_figures(run_dir: Path, baseline: str, fmt: str, allow_partial: bool = False) -> list[Path]:
+    """Gera as figuras; a execução passa antes pelo validador (via analysis.load_runs)."""
+    rows, manifests = load_runs([run_dir], allow_partial=allow_partial)
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    rows, manifests = load_runs([run_dir])
     manifest = next(iter(manifests.values()))
     pilot = manifest.get("mode") == "pilot"
     header = f"{manifest['run_id']} · máquina {manifest.get('machine_label')}"
     if pilot:
         header += " · PILOTO — não é resultado definitivo"
+    if manifest.get("status") != "complete":
+        header += " · PARCIAL"
     data = pooled(rows)
     out = run_dir / "derived" / "figures"
     out.mkdir(parents=True, exist_ok=True)
@@ -219,6 +224,8 @@ def main(argv=None) -> int:
     parser.add_argument("run", help="diretório out/<run_id>")
     parser.add_argument("--baseline", default="c-O3")
     parser.add_argument("--format", choices=("png", "svg", "pdf"), default="png")
+    parser.add_argument("--allow-partial", action="store_true",
+                        help="aceita execução interrompida (já validada); figuras marcadas PARCIAL")
     args = parser.parse_args(argv)
     try:
         import matplotlib  # noqa: F401
@@ -227,7 +234,7 @@ def main(argv=None) -> int:
               "as tabelas de bench.analysis não dependem dele", file=sys.stderr)
         return 1
     try:
-        written = make_figures(Path(args.run), args.baseline, args.format)
+        written = make_figures(Path(args.run), args.baseline, args.format, args.allow_partial)
     except (OSError, ValueError, KeyError, StopIteration) as exc:
         print(f"erro: {exc}", file=sys.stderr)
         return 2
