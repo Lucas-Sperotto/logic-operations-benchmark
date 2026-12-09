@@ -43,7 +43,8 @@ formato aceito; o self-test (`--self-test`) deve imprimir exatamente
 | `N > 3000 exige --allow-large` | proteção do piloto | só use `--allow-large` com aprovação, depois de avaliar os tempos do piloto |
 | `... já existe; escolha outro --run-id` | o runner nunca sobrescreve uma execução | use outro `--run-id` ou mova a pasta antiga |
 | `--machine-label aceita ...` | rótulo com espaço, acento ou símbolo | use letras, dígitos, `.`, `_` ou `-` (ex.: `notebook-ana`) |
-| linhas `TIMEOUT` no progresso | a configuração passou do limite de tempo | normal para N grandes em Python; os dados ficam como `timeout` (sem tempo). Não aumente limites sem registrar |
+| linhas `TIMEOUT` no progresso | o processo daquela configuração passou do limite (o limite é do processo inteiro, não de cada repetição) | normal para N grandes em Python; as repetições não emitidas ficam como `timeout` (sem tempo). Não aumente limites sem registrar |
+| `N acima do orçamento por repetição` no progresso | repetição válida com `sort_ns` acima de `--rep-budget` | não é erro nem timeout: o dado fica, contado em `over_rep_budget`; discuta com o orientador (D-08) |
 | `entrada alterada durante a execução` | arquivo em `inputs/` modificado | descarte a execução e rode de novo |
 | `interrompido pelo usuário` | Ctrl+C | as linhas já gravadas ficam; o manifesto registra `interrupted` |
 
@@ -55,6 +56,12 @@ formato aceito; o self-test (`--self-test`) deve imprimir exatamente
 | `aviso: código com alterações não commitadas (git dirty)` | você mediu código que não está em nenhum commit; faça commit e repita antes de usar os dados |
 | `erro: cabeçalho do raw.csv difere do protocolo` | arquivo editado à mão ou de outra versão; não edite `raw.csv` |
 | `erro: expected_writes deveria ser ...` | dado adulterado ou defeito no runner: investigue antes de analisar |
+| `erro: a ordem registrada no manifesto não é a gerada...` | manifesto alterado, ou validação com versão do código diferente da que executou (veja o commit no manifesto) |
+| `erro: ... configuração(ões) planejada(s) sem dados` / `não é um prefixo do plano` | execução incompleta ou arquivos misturados: não analise; repita a execução |
+| `erro: validação reprovada` (em `bench.analysis`/`bench.plots`) | a análise só aceita execuções aprovadas: rode `python3 -m bench.validate` e corrija a causa |
+| `erro: run_id duplicado` / `diretório informado mais de uma vez` | a mesma execução entraria duas vezes (amostras em dobro) |
+| `erro: conjuntos incompatíveis: ... difere ... em: ...` | execuções com protocolo, commit ou parâmetros diferentes não são analisadas juntas; analise separadamente |
+| `erro: ... use --allow-partial` | execução interrompida: só analise com `--allow-partial`, sabendo que o resumo sai marcado PARCIAL |
 | `matplotlib não está instalado` | gráficos são opcionais: `sudo apt install python3-matplotlib` (ou `python3 -m pip install matplotlib` em um ambiente virtual) |
 
 ## Git

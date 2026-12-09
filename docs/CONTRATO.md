@@ -64,9 +64,11 @@ linha (assim o runner recupera o que já foi medido mesmo após um timeout):
 
 ```csv
 phase,repetition,alloc_ns,init_ns,sort_ns,validate_ns,free_ns,status
-warmup,1,159,52,127,55,58,ok
-measure,1,40,34,64,36,49,ok
+warmup,1,1000,2000,30000,4000,5000,ok
+measure,1,1000,2000,30000,4000,5000,ok
 ```
+
+(Valores fictícios, só para mostrar o formato; não são medições.)
 
 | Campo | Significado |
 |---|---|
@@ -124,7 +126,7 @@ Outras garantias da implementação:
 |---|---|
 | `raw.csv` | **formato exato da METODOLOGIA**: `run_id,session,language,profile,kernel,n,distribution,seed,input_sha256,repetition,sort_ns,comparisons,expected_writes,status` — uma linha por repetição medida |
 | `aux.csv` | todas as linhas emitidas (aquecimento e medidas) com as fases auxiliares |
-| `run_manifest.json` | parâmetros, commit, ordem planejada de execução, perfis (comandos, SHA-256 dos binários, `--info`, self-test), status e contagens |
+| `run_manifest.json` | parâmetros, commit, ordem planejada de execução, perfis (comandos, SHA-256 dos binários, `--info`, self-test), status, contagens por status e `over_rep_budget` (seção 6.1) |
 | `system_info.json` | ambiente (sem hostname, usuário, rede ou caminhos pessoais) |
 | `inputs/` | entradas geradas e `manifest.json` (SHA-256, semente, inversões) |
 | `logs/` | um log por processo: comando, código de saída, duração, stdout e stderr saneado |
@@ -139,6 +141,54 @@ vazio quando o status não é `ok` (tempo zero nunca substitui dado ausente);
 Como os status são atribuídos: linha emitida com `ok` → `ok`; com `invalid` →
 `invalid`; repetição que não chegou a ser emitida → `timeout`, se o processo foi
 encerrado por tempo, ou `error`, nos demais casos (falha, saída malformada).
+
+### 6.1 Limite de tempo: por processo, não por repetição
+
+O runner aplica **um único limite a cada processo** (uma configuração em uma
+sessão):
+
+```text
+limite = min(--timeout, (aquecimentos + repetições) × --rep-budget + 10 s)
+padrão: min(600 s, (5 + 10) × 30 s + 10 s) = 460 s
+```
+
+O tempo conta desde o início do processo e inclui a inicialização da
+JVM/interpretador, a leitura da entrada, o oráculo, os aquecimentos e todas as
+fases auxiliares. Portanto o **orçamento por repetição (`--rep-budget`, 30 s)
+não é um timeout individual**:
+
+- uma repetição pode passar de 30 s **sem ser interrompida**, se as outras forem
+  rápidas e o total couber no limite do processo;
+- uma repetição pode ser **interrompida antes de 30 s**, se as anteriores (ou a
+  inicialização) consumiram o limite;
+- quando o limite estoura, o processo inteiro é encerrado: a repetição em
+  andamento e as seguintes ficam como `timeout`, sem tempo; as já emitidas
+  permanecem válidas.
+
+Para tornar visível o primeiro caso, o manifesto registra `over_rep_budget`
+(quantas repetições válidas tiveram `sort_ns` acima do orçamento), e o validador
+avisa sobre elas. Elas **não** são reclassificadas: essa escolha, e a eventual
+implementação de um limite por repetição dentro dos programas (que exigiria nova
+versão do contrato), está na decisão D-08 de `docs/DECISOES.md`.
+
+### 6.2 Validação antes de qualquer análise
+
+`python3 -m bench.validate out/<run_id>` reprova a execução se não houver
+correspondência exata entre o planejado e o executado:
+
+- ordem reconstruída a partir dos parâmetros e da semente;
+- sessões, configurações, posições (pelos nomes dos logs), entradas e SHA-256;
+- repetições 1..R e coerência entre `raw.csv`, `aux.csv` e manifesto.
+
+`bench.analysis` e `bench.plots` executam essa validação e recusam:
+
+- diretório ou `run_id` repetido;
+- execução reprovada;
+- execuções incompatíveis (protocolo, contrato, gerador, modo, commit,
+  aquecimentos, repetições, limites de tempo, modo de ordem ou entradas
+  diferentes);
+- execução interrompida sem `--allow-partial`. Com essa opção, o resumo sai
+  marcado PARCIAL.
 
 ## 7. Versionamento
 

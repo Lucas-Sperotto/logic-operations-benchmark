@@ -18,6 +18,7 @@ da discussão no texto. Nada aqui é resultado: são riscos a controlar e discut
 | Efeitos de ordem (aquecimento térmico, cache do sistema) | ordem em blocos embaralhada com semente registrada; várias sessões | sessões em momentos diferentes na coleta definitiva (D-14) |
 | Viés de medição por detalhes "inócuos" (tamanho do ambiente, ordem de ligação, alinhamento) | ambiente registrado; mesmo binário em todas as repetições | Mytkowicz et al. (2009) mostram que isso pode inverter conclusões: discutir e, se possível, variar o arranjo experimental |
 | Medições muito curtas (N pequeno) | marcação `short_measurement` na análise | decisão D-07 |
+| Limite de tempo por processo, não por repetição | `over_rep_budget` no manifesto e aviso do validador | uma repetição lenta pode entrar nos dados sem interrupção; decisão D-08 |
 | Variáveis de ambiente que alteram runtimes (`JAVA_TOOL_OPTIONS` etc.) | registradas e saneadas no `system_info.json` | medir sem elas sempre que possível |
 
 ## Validade de construto — medimos o que dizemos medir?
@@ -48,6 +49,7 @@ da discussão no texto. Nada aqui é resultado: são riscos a controlar e discut
 | Pseudorreplicação: repetições no mesmo processo não são independentes | análise por sessão (faixa das medianas por sessão); unidades independentes = processos/sessões (Kalibera e Jones, 2013) |
 | Poucas sessões para intervalos de confiança | com 3 sessões, bootstrap é instável (`docs/APRESENTACAO_DADOS.md`); preferir estatística descritiva no piloto |
 | Valores atípicos removidos por conveniência | nenhuma amostra é removida automaticamente; falhas e timeouts ficam registrados com status próprio |
+| Dados duplicados, incompletos ou de protocolos diferentes misturados na análise | validação obrigatória com correspondência exata ao plano; recusa de `run_id` repetido e de execuções incompatíveis; dados parciais só com marcação explícita |
 | Comparações múltiplas e escolha seletiva de resultados | apresentar todas as configurações planejadas; plano de análise antes da coleta definitiva |
 | Razões entre medianas sem incerteza | reportar a dispersão de cada perfil junto da razão; considerar intervalos para a razão (Kalibera e Jones, 2013) na coleta definitiva |
 | Atribuir causa à "linguagem" | diferenças podem vir do compilador, das opções, do runtime, da representação ou do hardware: formular hipóteses e não conclusões causais |

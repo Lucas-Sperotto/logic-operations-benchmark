@@ -168,6 +168,10 @@ Abra `out/mini-teste/raw.csv`, `out/mini-teste/derived/summary.md` e as figuras
 em `out/mini-teste/derived/figures/`. Todas trazem o aviso **PILOTO**. Feche
 outros programas durante a execução e anote isso com `--notes`.
 
+A análise e as figuras rodam o validador de novo: se ele reprovar a execução,
+nada é gerado. Execução interrompida (Ctrl+C) só é analisada com
+`--allow-partial`, e o resumo sai marcado **PARCIAL**.
+
 **Pense:** o que é `ns_per_comparison` e por que ele **não** é o tempo de uma
 comparação isolada?
 

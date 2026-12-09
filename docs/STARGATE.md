@@ -68,6 +68,12 @@ Copie o pacote para sua máquina (`scp` ou `rsync`), confira o SHA-256
 compartilhar. Resultados brutos só entram no Git se o orientador decidir (e sem
 arquivos enormes).
 
+Para analisar várias máquinas juntas (`python3 -m bench.analysis out/run-a
+out/run-b`), todas as execuções precisam ter sido feitas com o **mesmo commit**
+(sem alterações locais), os mesmos parâmetros de repetição e de tempo e as mesmas
+entradas; a análise recusa a combinação caso contrário (`docs/CONTRATO.md` 6.2).
+Por isso, use a mesma branch aprovada em todos os nós e não edite nada no nó.
+
 ## O que levar ao orientador antes de pedir a janela
 
 - piloto local validado (backlog P1–P3) e estimativa de duração;

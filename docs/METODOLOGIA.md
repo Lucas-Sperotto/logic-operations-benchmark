@@ -49,11 +49,11 @@ implementa cada item e quais interpretações ainda dependem de aprovação
 | Entradas geradas uma vez com sementes e SHA-256 | `bench/inputs.py`, `bench/prng.py` | gerador SplitMix64 próprio (não depende do Python); entradas copiadas para cada `out/<run_id>/inputs/` |
 | Perfis -O0/-O3, JVM, CPython | `bench/profiles.py` | gcc/g++, sem `-march=native` e sem LTO; `javac --release 11`; JVM com opções padrão (D-02, D-05) |
 | Piloto 100/300/1000/3000; expansão só depois | `bench/runner.py` | N > 3000 exige `--allow-large`; máximo absoluto 10⁶ |
-| 30 s por repetição e 10 min por configuração | `bench/runner.py` | timeout por processo = min(600 s, (aquecimentos + repetições) × 30 s + 10 s) (D-08) |
+| 30 s por repetição e 10 min por configuração | `bench/runner.py` | **parcial**: um limite por processo = min(600 s, (aquecimentos + repetições) × 30 s + 10 s); não há limite individual por repetição, então uma repetição pode passar de 30 s sem ser interrompida. Essas repetições são contadas no manifesto (`over_rep_budget`) e acusadas pelo validador, sem reclassificação (D-08; `docs/CONTRATO.md` 6.1) |
 | 5 aquecimentos, 10 repetições, ≥ 3 sessões | `bench/runner.py` | padrões do runner; cada sessão executa todas as configurações, cada uma em um processo novo (D-14) |
 | Ordem dos perfis em blocos com semente | `session_order` | blocos (N, distribuição, semente, núcleo) em ordem embaralhada e perfis embaralhados dentro do bloco; semente padrão 2026 (D-09) |
 | Timeouts e falhas | `bench/runner.py`, `bench/validate.py` | repetição não emitida vira `timeout` (processo encerrado por tempo) ou `error`; `sort_ns` vazio |
 | CSV bruto | `out/<run_id>/raw.csv` | exatamente as colunas definidas acima; `kernel` em maiúsculas; dados auxiliares (aquecimentos e fases) em `aux.csv` separado (D-06) |
 | Contadores em versão instrumentada separada | `bench/counts.py` | em Python; nunca cronometrada |
-| Análise | `bench/analysis.py`, `bench/plots.py` | estatística descritiva; quartis tipo 7; medições com mediana < 100 µs apenas marcadas (D-07) |
+| Análise | `bench/analysis.py`, `bench/plots.py` | estatística descritiva; quartis tipo 7; medições com mediana < 100 µs apenas marcadas (D-07); só analisa execuções aprovadas pelo validador, com `run_id` único e conjuntos compatíveis; execução interrompida só com `--allow-partial` (marcada PARCIAL) |
 | Gate antes da coleta definitiva | — | toda saída do runner com N ≤ 3000 é rotulada como PILOTO |

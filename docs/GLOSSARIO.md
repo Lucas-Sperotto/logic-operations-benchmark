@@ -137,8 +137,11 @@ separar variação entre processos da variação dentro de um processo.
 **SplitMix64** — gerador pseudoaleatório simples e documentado usado para criar as
 entradas (Steele, Lea e Flood, 2014).
 
-**Timeout** — limite de tempo; quando estoura, o processo é encerrado e as
-repetições que faltaram ficam com status `timeout` e sem tempo.
+**Timeout** — limite de tempo. No runner, vale para o **processo inteiro** (uma
+configuração em uma sessão), não para cada repetição: quando estoura, o processo é
+encerrado e as repetições que faltaram ficam com status `timeout` e sem tempo.
+Repetições lentas que terminam dentro do limite são apenas sinalizadas
+(`over_rep_budget`).
 
 **Unidade de tradução** — cada arquivo `.c`/`.cpp` compilado separadamente. Sem LTO,
 o compilador não "enxerga" dentro de outra unidade.

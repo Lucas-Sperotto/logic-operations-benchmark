@@ -108,11 +108,18 @@ número impresso é igual em todas as linguagens, e os testes conferem isso.
    `SplitMix64` e uma semente registrada.
 3. Cria `out/<run_id>/`, gera as entradas com SHA-256, coleta o ambiente e
    compila os perfis, exigindo `--info` e `--self-test` corretos.
-4. Para cada item do plano, abre **um processo novo**, com timeout, e lê o CSV
-   que o programa emite. Linhas que faltarem viram `timeout` ou `error`, com
-   `sort_ns` vazio.
+4. Para cada item do plano, abre **um processo novo**, com um limite de tempo
+   para o processo inteiro (não para cada repetição; ver `docs/CONTRATO.md` 6.1),
+   e lê o CSV que o programa emite. Linhas que faltarem viram `timeout` ou
+   `error`, com `sort_ns` vazio; repetições válidas acima do orçamento por
+   repetição são só contadas (`over_rep_budget`).
 5. Grava `raw.csv` (formato da METODOLOGIA), `aux.csv`, um log por processo e o
-   manifesto. Ctrl+C interrompe com segurança e preserva o que já foi gravado.
+   manifesto. Ctrl+C interrompe com segurança e preserva o que já foi gravado
+   (a gravação de cada bloco não é cortada pela metade).
+
+Depois do runner, `bench.validate` confere a correspondência exata com o plano, e
+`bench.analysis`/`bench.plots` só trabalham com execuções aprovadas, sem
+duplicatas e compatíveis entre si (`docs/CONTRATO.md` 6.2).
 
 ## Contagens: fonte versus máquina
 

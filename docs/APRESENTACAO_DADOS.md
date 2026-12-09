@@ -39,3 +39,10 @@ python3 -m bench.plots out/<run_id>         # derived/figures/*.png (requer matp
 - Execuções de piloto levam o aviso **PILOTO** no título de toda figura e no
   `summary.md`. Nas figuras, as sementes de `random`/`repeated` são agregadas; a
   tabela mantém cada semente separada.
+- Proteções: só entram execuções aprovadas pelo validador; diretório ou `run_id`
+  repetido é recusado (evita amostras em dobro); várias execuções só são
+  analisadas juntas se forem compatíveis (mesmo protocolo, commit, parâmetros de
+  repetição e de tempo, entradas) — máquinas diferentes podem ser combinadas, e
+  cada linha do resumo continua identificada por `run_id` e `machine_label`;
+  execução interrompida exige `--allow-partial` e sai marcada PARCIAL
+  (coluna `run_status`).
