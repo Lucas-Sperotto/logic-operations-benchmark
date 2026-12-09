@@ -19,10 +19,19 @@ Limites de segurança: N <= 3000 sem --allow-large (máximo absoluto 1.000.000);
 nada roda em paralelo. Timeouts e falhas viram linhas com status próprio e
 sort_ns vazio; tempo zero nunca substitui dado ausente. Resultados de piloto
 não são resultados científicos definitivos.
+
+Timeout: o limite é POR PROCESSO (uma configuração em uma sessão), igual a
+min(--timeout, (aquecimentos + repetições) x --rep-budget + 10 s), contado
+desde o início do processo (inclui JVM/interpretador, leitura, oráculo e
+aquecimentos). Não é um limite individual por repetição: uma repetição pode
+passar do orçamento sem ser interrompida, e outra pode ser interrompida antes
+dele. Repetições válidas acima do orçamento são contadas no manifesto
+(over_rep_budget) e acusadas pelo validador; não são reclassificadas (D-08).
 """
 from __future__ import annotations
 
 import argparse
+import contextlib
 import csv
 import json
 import os
@@ -220,6 +229,19 @@ def write_log(path: Path, execution: Execution, config: Config, session: int) ->
     path.write_text("\n".join(text), encoding="utf-8")
 
 
+@contextlib.contextmanager
+def defer_interrupt():
+    """Adia Ctrl+C (SIGINT) durante a gravação de um bloco; o sinal é entregue logo depois."""
+    if os.name != "posix" or not hasattr(signal, "pthread_sigmask"):
+        yield
+        return
+    signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGINT})
+    try:
+        yield
+    finally:
+        signal.pthread_sigmask(signal.SIG_UNBLOCK, {signal.SIGINT})
+
+
 # ------------------------------------------------------------------ manifesto
 
 def git_info() -> dict:
@@ -289,9 +311,12 @@ def make_parser() -> argparse.ArgumentParser:
     p.add_argument("--repetitions", type=bounded(1, 100), default=10)
     p.add_argument("--sessions", type=bounded(1, 20), default=3)
     p.add_argument("--timeout", type=bounded(1, 3600), default=600,
-                   help="limite por configuração, em segundos (padrão 600 = 10 min)")
+                   help="teto do limite de cada processo (uma configuração em uma sessão), "
+                        "em segundos (padrão 600 = 10 min)")
     p.add_argument("--rep-budget", type=bounded(1, 3600), default=30,
-                   help="orçamento por repetição, em segundos (padrão 30)")
+                   help="orçamento por repetição, em segundos (padrão 30): entra no cálculo do "
+                        "limite do processo e marca repetições lentas; NÃO interrompe repetições "
+                        "individualmente")
     p.add_argument("--order", choices=("blocked", "shuffle"), default="blocked")
     p.add_argument("--order-seed", type=bounded(0, 2**63 - 1), default=2026)
     p.add_argument("--cpu-affinity", type=bounded(0, 4095), help="fixa os processos em uma CPU (taskset)")
@@ -341,7 +366,7 @@ def run(argv=None) -> int:
     print(f"run_id: {run_id}")
     print(f"configurações: {len(configs)} x {args.sessions} sessão(ões) = {total_processes} processos")
     print(f"cada processo: {args.warmup} aquecimento(s) + {args.repetitions} repetição(ões); "
-          f"timeout {process_timeout} s")
+          f"limite do processo inteiro {process_timeout} s (não é limite por repetição)")
     for profile in profiles:
         ops = sum(comparisons(c.n) for c in configs if c.profile == profile) * per_process * args.sessions
         print(f"  {profile:8s} comparações (todas as execuções): {ops:,}".replace(",", "."))
@@ -401,6 +426,8 @@ def run(argv=None) -> int:
     prefixes = {name: run_prefix(PROFILES[name], Path(args.build_root).resolve(), tools) for name in profiles}
 
     counts = {status: 0 for status in RUN_STATUSES}
+    over_budget = 0
+    budget_ns = args.rep_budget * 1_000_000_000
     raw_file = open(run_dir / "raw.csv", "w", newline="", encoding="utf-8")
     aux_file = open(run_dir / "aux.csv", "w", newline="", encoding="utf-8")
     raw_writer = csv.DictWriter(raw_file, fieldnames=RAW_FIELDS, lineterminator="\n")
@@ -431,17 +458,21 @@ def run(argv=None) -> int:
                                         else config.n * (config.n - 1)),
                 }
                 raw, aux = result_rows(execution, context, args.repetitions)
-                raw_writer.writerows(raw)
-                aux_writer.writerows(aux)
-                raw_file.flush()
-                aux_file.flush()
-                write_log(run_dir / "logs" / f"s{session}-{index:04d}-{config.label}.log",
-                          execution, config, session)
-                for row in raw:
-                    counts[row["status"]] += 1
+                slow = sum(1 for row in raw if row["status"] == "ok" and int(row["sort_ns"]) > budget_ns)
+                with defer_interrupt():  # linhas, log e contagens ficam coerentes mesmo com Ctrl+C
+                    raw_writer.writerows(raw)
+                    aux_writer.writerows(aux)
+                    raw_file.flush()
+                    aux_file.flush()
+                    write_log(run_dir / "logs" / f"s{session}-{index:04d}-{config.label}.log",
+                              execution, config, session)
+                    for row in raw:
+                        counts[row["status"]] += 1
+                    over_budget += slow
                 ok = sum(1 for row in raw if row["status"] == "ok")
                 print(f"[s{session} {index}/{len(order)}] {config.label}: {ok}/{args.repetitions} ok"
                       f"{' TIMEOUT' if execution.timed_out else ''}"
+                      f"{f' ({slow} acima do orçamento por repetição)' if slow else ''}"
                       f"{f' (código {execution.exit_code})' if execution.exit_code not in (0, None) else ''}"
                       f" em {execution.duration_s:.1f} s", flush=True)
     except KeyboardInterrupt:
@@ -460,6 +491,7 @@ def run(argv=None) -> int:
         "elapsed_s": round(time.monotonic() - started, 1),
         "load_average_at_end": load_average(),
         "results": counts,
+        "over_rep_budget": over_budget,
     })
     write_json(manifest_path, manifest)
     print(f"resultado: {counts}")
