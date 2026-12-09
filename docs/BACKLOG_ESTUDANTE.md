@@ -5,6 +5,10 @@ registro no `docs/DIAGNOSTICO.md` (o que fez, comandos, resultados reais,
 dúvidas, uso de IA). Itens marcados com **(orientador)** dependem de decisão ou
 autorização antes de começar. Nenhuma tarefa pede para escrever conclusões do TCC.
 
+## Etapa 0 — primeira semana
+
+Siga [COMECE_AQUI.md](COMECE_AQUI.md) antes da etapa 1. Escreva um teste próprio simples, preveja manualmente o resultado e explique a diferença entre operação teórica e instrução. Não é necessário conhecer todos os módulos. A primeira PR é o diagnóstico e o teste pequeno.
+
 ## Etapa 1 — entender a base
 
 | ID | Tarefa | Critério de aceite |
