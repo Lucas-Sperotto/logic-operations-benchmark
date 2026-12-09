@@ -94,9 +94,10 @@ def load_runs(run_dirs, allow_partial: bool = False) -> tuple[list[dict], dict]:
     signature, first_id, input_hashes = None, None, {}
     # Duplicações primeiro: são o erro mais grave (amostras contadas em dobro).
     resolved = [Path(d).resolve() for d in run_dirs]
-    repeated = sorted({str(p) for p in resolved if resolved.count(p) > 1})
+    # A mensagem mostra o caminho como foi digitado: o absoluto pode conter o nome do usuário.
+    repeated = [str(d) for d, path in zip(run_dirs, resolved) if resolved.count(path) > 1]
     if repeated:
-        raise AnalysisError(f"diretório informado mais de uma vez: {', '.join(repeated)}")
+        raise AnalysisError(f"diretório informado mais de uma vez: {', '.join(dict.fromkeys(repeated))}")
     ids = []
     for run_dir in run_dirs:
         try:

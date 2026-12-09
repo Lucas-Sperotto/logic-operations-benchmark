@@ -8,6 +8,7 @@ import contextlib
 import csv
 import io
 import json
+import os
 import shutil
 import tempfile
 import unittest
@@ -92,6 +93,8 @@ class AnalysisGuardTests(unittest.TestCase):
 
     def test_duplicate_directory_or_run_id_is_refused(self):
         self.assertRefused("mais de uma vez", [self.run_a, self.run_a])
+        relative = os.path.relpath(self.run_a)  # o caminho digitado aparece, não o absoluto
+        self.assertRefused(f"mais de uma vez: {relative}", [relative, self.run_a])
         clone_parent = self.root / "outra-pasta"
         clone_parent.mkdir(exist_ok=True)
         clone = clone_parent / "maquina-a"
