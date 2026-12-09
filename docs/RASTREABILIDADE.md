@@ -68,4 +68,4 @@ relatório, seção 16): R17, R21, R23, R29, R30 e R37 revistos; R42 a R45 novos
 | Núcleos equivalentes nos seis perfis padrão | revisão estática e 72 verificações locais no patch original; hashes dos núcleos conferidos | verificado no escopo registrado |
 | Entrada progressiva e dependências opcionais | docs/COMECE_AQUI.md, requirements-analysis.txt | documentado; instalação limpa pendente |
 | Auditoria independente Gemini | metadados, sem leitura de código, testes ou fontes externas | parcial conceitual |
-| Gate de coleta definitiva | docs/REVISAO (ver docs/audits/REVISAO_INTEGRADA_20261209.md), DECISOES.md | NO-GO |
+| Gate de coleta definitiva | docs/audits/REVISAO_INTEGRADA_20261209.md, DECISOES.md | NO-GO |
