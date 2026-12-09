@@ -352,7 +352,7 @@ def run(argv=None) -> int:
         print("dry-run: nada foi executado")
         return 0
 
-    out_root = Path(args.out_dir)
+    out_root = Path(args.out_dir).resolve()  # os programas rodam com cwd na raiz do repositório
     run_dir = out_root / run_id
     if run_dir.exists():
         print(f"erro: {display_path(run_dir)} já existe; escolha outro --run-id", file=sys.stderr)

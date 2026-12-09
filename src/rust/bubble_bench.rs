@@ -208,10 +208,15 @@ struct Options {
 }
 
 fn parse_count(text: &str, min: u32, max: u32) -> Option<u32> {
-    if text.is_empty() || text.len() > 9 || !text.bytes().all(|c| c.is_ascii_digit()) {
+    // Inteiro ASCII em [min, max]; zeros à esquerda são aceitos, como nas outras linguagens.
+    if text.is_empty() || !text.bytes().all(|c| c.is_ascii_digit()) {
         return None;
     }
-    let v: u32 = text.parse().ok()?;
+    let digits = text.trim_start_matches('0');
+    if digits.len() > 9 {
+        return None;
+    }
+    let v: u32 = if digits.is_empty() { 0 } else { digits.parse().ok()? };
     (min..=max).contains(&v).then_some(v)
 }
 

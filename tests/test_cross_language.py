@@ -179,6 +179,15 @@ class CrossLanguageTests(unittest.TestCase):
                     result = self.run_program(name, args)
                     self.assertEqual(result.returncode, 2, (result.stdout, result.stderr))
 
+    def test_count_arguments_accept_leading_zeros(self):
+        good = self.write("good2.txt", b"3\n3\n1\n2\n")
+        args = ["--kernel", "fixed", "--input", good, "--warmup", "000", "--repetitions", "0000000000002"]
+        for name in self.prefixes:
+            with self.subTest(profile=name):
+                result = self.run_program(name, args)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(sum(1 for line in result.stdout.splitlines() if line.startswith("measure,")), 2)
+
     def test_missing_file_exit_3(self):
         for name in self.prefixes:
             with self.subTest(profile=name):

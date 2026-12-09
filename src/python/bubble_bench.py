@@ -128,9 +128,13 @@ def write_output(path, values):
 # -------------------------------------------------------------- argumentos
 
 def parse_count(text, low, high):
-    if not text or any(c not in "0123456789" for c in text) or len(text) > 9:
+    """Inteiro ASCII em [low, high]; zeros à esquerda são aceitos, como nas outras linguagens."""
+    if not text or any(c not in "0123456789" for c in text):
         return None
-    value = int(text)
+    digits = text.lstrip("0") or "0"
+    if len(digits) > 9:
+        return None
+    value = int(digits)
     return value if low <= value <= high else None
 
 
