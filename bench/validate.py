@@ -47,7 +47,12 @@ MAX_LISTED = 20  # evita relatórios gigantes quando muita coisa está errada
 
 
 def _int(text) -> int | None:
-    return int(text) if isinstance(text, str) and ASCII_INT.fullmatch(text) else None
+    if not isinstance(text, str) or not ASCII_INT.fullmatch(text):
+        return None
+    try:
+        return int(text)
+    except ValueError:
+        return None
 
 
 def expected_order(params: dict) -> dict[str, list[str]] | None:
@@ -84,6 +89,8 @@ def validate_run(run_dir) -> tuple[list[str], list[str]]:
         inputs = json.loads((run / "inputs" / "manifest.json").read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         return [f"manifesto ilegível: {exc}"], warnings
+    if not isinstance(manifest, dict) or not isinstance(inputs, dict):
+        return ["manifesto deve ser um objeto JSON"], warnings
     if manifest.get("schema") != MANIFEST_SCHEMA:
         errors.append(f"esquema de manifesto inesperado: {manifest.get('schema')}")
     run_id = manifest.get("run_id")
@@ -101,10 +108,16 @@ def validate_run(run_dir) -> tuple[list[str], list[str]]:
 
     # ------------------------------------------------------------------ plano
     params = manifest.get("parameters") or {}
+    if not isinstance(params, dict):
+        return errors + ["parâmetros do manifesto inválidos"], warnings
     repetitions, sessions, warmup = params.get("repetitions"), params.get("sessions"), params.get("warmup")
     order = manifest.get("order")
+    if (type(repetitions) is not int or not 1 <= repetitions <= 100
+            or type(sessions) is not int or not 1 <= sessions <= 20
+            or type(warmup) is not int or not 0 <= warmup <= 100):
+        return errors + ["repetitions, sessions ou warmup fora dos limites do runner"], warnings
     expected = expected_order(params)
-    if expected is None or not isinstance(repetitions, int) or not isinstance(warmup, int):
+    if expected is None:
         errors.append("parâmetros do manifesto incompletos: não é possível reconstruir o plano")
         return errors, warnings
     if order != expected:
@@ -152,6 +165,9 @@ def validate_run(run_dir) -> tuple[list[str], list[str]]:
     allowed_seeds = set(params["seeds"])
     for number, row in enumerate(rows, start=2):
         where = f"raw.csv linha {number}"
+        if None in row or any(value is None for value in row.values()):
+            row_errors.append(f"{where}: quantidade de campos inválida")
+            continue
         if row["run_id"] != run_id:
             row_errors.append(f"{where}: run_id diferente")
         session, n, rep = _int(row["session"]), _int(row["n"]), _int(row["repetition"])
@@ -236,6 +252,8 @@ def validate_run(run_dir) -> tuple[list[str], list[str]]:
             errors.append(f"log com nome fora do padrão: {path.name}")
             continue
         session, index, label = str(int(match.group(1))), int(match.group(2)), match.group(3)
+        if (session, label) in logs:
+            errors.append(f"log duplicado para sessão {session}, {label}")
         logs[(session, label)] = index
         if position.get((session, label)) != index:
             errors.append(f"log {path.name}: posição {index} difere da planejada "
@@ -249,7 +267,8 @@ def validate_run(run_dir) -> tuple[list[str], list[str]]:
     results = manifest.get("results")
     if status != "running" and results is None:
         errors.append("manifesto sem contagens finais (results)")
-    elif results and any(results.get(s, 0) != counts.get(s, 0) for s in RUN_STATUSES):
+    elif results is not None and (not isinstance(results, dict) or
+                                  any(results.get(s, 0) != counts.get(s, 0) for s in RUN_STATUSES)):
         errors.append(f"contagens do manifesto {results} diferem do raw.csv {dict(counts)}")
     for state in ("timeout", "invalid", "error"):
         if counts.get(state):
@@ -276,6 +295,9 @@ def validate_run(run_dir) -> tuple[list[str], list[str]]:
     aux_warm = defaultdict(set)
     for number, row in enumerate(aux_rows, start=2):
         where = f"aux.csv linha {number}"
+        if None in row or any(value is None for value in row.values()):
+            aux_errors.append(f"{where}: quantidade de campos inválida")
+            continue
         n, rep = _int(row["n"]), _int(row["repetition"])
         seed = _int(row["seed"]) if row["seed"] else None
         if row["run_id"] != run_id or n is None or rep is None or row["phase"] not in ("warmup", "measure"):
@@ -285,6 +307,15 @@ def validate_run(run_dir) -> tuple[list[str], list[str]]:
         if key not in executed:
             aux_errors.append(f"{where}: configuração sem dados no raw.csv")
             continue
+        phase_limit = warmup if row["phase"] == "warmup" else repetitions
+        if not 1 <= rep <= phase_limit:
+            aux_errors.append(f"{where}: repetição auxiliar fora de 1..{phase_limit}")
+            continue
+        if row["status"] not in ("ok", "invalid"):
+            aux_errors.append(f"{where}: status auxiliar inválido")
+        for field in ("alloc_ns", "init_ns", "sort_ns", "validate_ns", "free_ns"):
+            if (field == "sort_ns" or row[field] != "") and _int(row[field]) is None:
+                aux_errors.append(f"{where}: {field} inválido")
         aux_seen[key + (row["phase"], rep)] += 1
         if row["phase"] == "measure":
             aux_measure[key + (rep,)] = row
