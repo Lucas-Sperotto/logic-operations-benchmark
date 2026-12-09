@@ -8,11 +8,11 @@
 | Repositório | `Lucas-Sperotto/logic-operations-benchmark` |
 | Commit-base auditado | `5e6415ff6c9214c4daae89af82041d4a29ce7d86` (`main`, "feat: prepara base didática e auditorias assistidas por IA") |
 | Branch de trabalho | `audit/claude-engineering` (nome livre no remoto na data) |
-| Commits da auditoria | 16 sobre o commit-base (15 de código e documentação + este relatório); último anterior ao relatório: `4459e5f` (lista na seção 8) |
+| Commits da auditoria | 16 sobre o commit-base (15 de código e documentação + este relatório); último anterior ao relatório: `4459e5f` (lista na seção 8). Depois, commits da revisão de publicação, sem reescrever os anteriores (seção 16) |
 | Repositórios lidos (somente leitura) | `matrix-multiplication-benchmark` @ `d51dcb9`; `sorting-algorithms-c` @ `687f8c5`; documentação do repositório do cluster Stargate, sem acesso a servidores e sem copiar dados internos |
 | Agente | Claude Code com o modelo Claude Opus 5.5 (Anthropic), em máquina virtual de nuvem |
 | Prompt executado | pedido do orientador + `AGENTS.md` + `docs/PROMPTS.md`, seção A |
-| Acesso ao GitHub | leitura (clone público). **Escrita negada pelo controle de permissões da sessão**: a PR não pôde ser aberta; a entrega segue o que a seção A prevê para esse caso (patch, bundle e este relatório) |
+| Acesso ao GitHub | leitura (clone público). **Escrita negada pelo controle de permissões da sessão**: a PR não pôde ser aberta; a entrega segue o que a seção A prevê para esse caso (patch, bundle e este relatório). **Atualização (seção 16):** com autorização explícita do orientador, a escrita foi liberada, a branch foi publicada e a PR #4 foi aberta para `main`, sem merge |
 
 ## 1. Resumo executivo
 
@@ -28,8 +28,9 @@
   - Pacote `bench/` só com a biblioteca padrão: entradas reproduzíveis com
     SHA-256, contagens instrumentadas, build verificado, runner de piloto,
     validação, análise e gráficos.
-  - 65 testes automatizados, inclusive testes cruzados byte a byte entre 7
-    perfis, e uma verificação de C/C++ com sanitizers.
+  - 65 testes automatizados (84 depois da revisão de publicação, seção 16),
+    inclusive testes cruzados byte a byte entre 7 perfis, e uma verificação de
+    C/C++ com sanitizers.
   - 14 documentos didáticos e de conformidade.
 - **Achado técnico central.** Operações no código-fonte não são instruções. Com
   gcc 13.3 `-O3`, a multiplicação do FIXED desaparece: o compilador gera
@@ -168,7 +169,7 @@ Conclusão para o projeto: o FIXED tem quantidade **constante** de instruções,
 | Implementações | `src/c`, `src/cpp`, `src/java`, `src/python`, `src/rust` | contrato `lob-bench/1`, fases separadas, `--info`, `--self-test`, códigos 0/1/2/3 |
 | Build e qualidade | `bench/profiles.py`, `bench/build.py`, `scripts/check_c_cpp.sh`, `bench/instructions.py` | perfis verificados (`optimized`, self-test), sanitizers, valgrind, assembly e callgrind |
 | Experimento | `bench/sysinfo.py`, `bench/runner.py`, `bench/validate.py`, `bench/analysis.py`, `bench/plots.py`, `bench/cli.py` | coleta sem dados pessoais, runner serial com timeout e manifesto, validação, estatística descritiva e figuras |
-| Testes | `tests/test_contract.py`, `test_inputs.py`, `test_counts.py`, `test_cross_language.py`, `test_instructions.py`, `test_runner.py`, `test_analysis.py` (+3 em `test_starter.py`) | 65 testes no total |
+| Testes | `tests/test_contract.py`, `test_inputs.py`, `test_counts.py`, `test_cross_language.py`, `test_instructions.py`, `test_runner.py`, `test_analysis.py` (+3 em `test_starter.py`) | 65 testes no total; 84 depois da seção 16 (`test_validate.py`, `test_analysis_guards.py` e testes de interrupção em `test_runner.py`) |
 | Documentação | 14 novos documentos em `docs/` + atualizações de README, ROTEIRO, GUIA_INICIAL, METODOLOGIA (notas, sem alterar o protocolo), APRESENTACAO_DADOS, VALIDACAO_INICIAL e `operacoes.md` (complementos, texto original preservado) | — |
 | **Não alterados** | `bubble_sort_benchmark.*`, `LICENSE`, `AGENTS.md`, `docs/PROMPTS.md`, `docs/PROJETO.md` | diff vazio em relação à base |
 
@@ -207,8 +208,9 @@ versionado.
 
 ## 10. Limitações
 
-- Sem permissão de escrita no GitHub nesta sessão: branch, commits, patch e bundle
-  existem, mas a PR depende do orientador (ou de nova autorização).
+- (Superada em 2026-12-09; seção 16.) Sem permissão de escrita no GitHub nesta
+  sessão: branch, commits, patch e bundle existem, mas a PR depende do orientador
+  (ou de nova autorização).
 - Elixir não instalado: avaliado, não implementado (`docs/EXTENSOES.md`).
 - Sanitizers do clang indisponíveis no ambiente: verificação só com gcc/g++.
 - Windows nativo e macOS não testados; Python 3.10 não testado (3.11–3.13 sim).
@@ -223,7 +225,7 @@ versionado.
 
 | ID | Crit. | Pendência | Critério de aceite |
 |---|---|---|---|
-| PD1 | P0 | Revisão humana desta branch e abertura da PR | orientador revisa o diff e os testes rodam na máquina dele |
+| PD1 | P0 | Revisão humana desta branch (PR #4, aberta em 2026-12-09; seção 16) | orientador revisa o diff e os testes rodam na máquina dele |
 | PD2 | P1 | Decisões D-02 a D-09 (opções de compilação, FIXED em -O3, Python `int()`, JVM, fases auxiliares, medições curtas, timeouts, ordem) | registro em `docs/DECISOES.md` com data |
 | PD3 | P1 | Piloto em máquina física dedicada (backlog P1–P3) | `bench.validate` aprovado; condições anotadas; análise apresentada sem ranking |
 | PD4 | P1 | Estabilização da JVM e número de aquecimentos (I2) | análise do `aux.csv` e proposta aprovada |
@@ -261,12 +263,15 @@ versionado.
 | Item | Registro |
 |---|---|
 | Ferramenta | Claude Code, modelo Claude Opus 5.5 (Anthropic) |
-| Tarefas | auditoria do repositório e do histórico; demonstrações matemáticas; implementação em C, C++, Java, Python e Rust; ferramentas Python; testes; documentação; este relatório |
-| Decisões humanas pendentes | todas as de `docs/DECISOES.md`; integração da branch; autorização de piloto e coleta |
+| Tarefas | auditoria do repositório e do histórico; demonstrações matemáticas; implementação em C, C++, Java, Python e Rust; ferramentas Python; testes; documentação; este relatório; revisão de publicação, publicação da branch e abertura da PR (seção 16) |
+| Decisões humanas pendentes | todas as de `docs/DECISOES.md`; integração da branch (revisão da PR #4); autorização de piloto e coleta |
 | Verificação | todos os números deste relatório vêm de comandos executados na sessão (seção 9); referências conferidas em fontes primárias ou oficiais em 2026-12-09 |
-| O que não foi feito pela IA | nenhum resultado experimental, conclusão de TCC, push, merge, alteração de permissões, acesso ao Stargate ou execução do legado |
+| O que não foi feito pela IA | nenhum resultado experimental, conclusão de TCC, merge, force push, alteração de permissões ou de políticas do repositório, acesso ao Stargate ou execução do legado. O push da branch e a abertura da PR só foram feitos depois da autorização explícita do orientador (seção 16) |
 
 ## 15. Como integrar sem PR aberta
+
+(Histórico: instruções para o pacote entregue antes da autorização. A branch já
+foi publicada e a PR #4 está aberta; ver seção 16.)
 
 Com os arquivos entregues (`audit-claude-engineering.bundle` e o patch), em um
 clone do repositório:
@@ -280,3 +285,116 @@ git push -u origin audit/claude-engineering     # depois, abrir a PR para main
 
 Alternativa: `git switch -c audit/claude-engineering 5e6415f` e
 `git am audit-claude-engineering.patch`.
+
+## 16. Adendo: revisão de publicação (2026-12-09)
+
+Depois da entrega, o orientador autorizou publicar a branch e abrir a PR, pedindo
+antes uma revisão em nove itens. Esta seção registra o que foi verificado, o que
+foi corrigido e as evidências. Os 16 commits originais (`5840034` … `f3e283a`)
+foram preservados. As correções vieram em commits adicionais, sem force push.
+
+### 16.1 Verificações antes da publicação (itens 1 a 3)
+
+| Verificação | Resultado |
+|---|---|
+| `main` remota | `5e6415f`, igual ao commit-base; nenhuma branch `audit/*` no remoto |
+| Bundle entregue | `git bundle verify`: íntegro; contém `f3e283a` e exige `5e6415f` |
+| Ancestralidade e árvore | `f3e283a` é ancestral da branch; histórico linear; árvore de trabalho limpa |
+| Conflitos | `git merge-tree` com `main`: nenhum |
+| Credenciais e dados pessoais | busca por chaves, tokens, e-mails, IPs e caminhos de usuário nos diffs: só um e-mail de exemplo (`docs/GIT_E_IA.md`) e um caminho e um IP fictícios usados nos testes de saneamento |
+| Binários e resultados | nenhum binário; nenhum resultado experimental versionado; o único arquivo de dados é `tests/fixtures/cases.json` (casos de teste) |
+| Clone limpo de `f3e283a` | 65 testes OK (17,1 s); `check_c_cpp.sh` sem falhas |
+
+### 16.2 Defeitos encontrados e correções (itens 4 a 7)
+
+| ID | Crit. | Defeito em `f3e283a` | Correção | Commits |
+|---|---|---|---|---|
+| E18 | P0 | O validador conferia o plano por contagens e pelo manifesto de entradas. Não reconstruía a ordem nem conferia posições, sessões planejadas ou o prefixo de uma execução interrompida | correspondência exata: ordem reconstruída a partir dos parâmetros e da semente; cada linha pertence a uma configuração planejada na sua sessão; posições pelos nomes dos logs; entradas e SHA-256; repetições 1..R; coerência com `aux.csv`; execução incompleta só se for prefixo do plano | `770349a` |
+| E19 | P0 | A análise não validava os dados; indexava os manifestos por `run_id` e somava as linhas de todas as pastas informadas | validação obrigatória; recusa de diretório ou `run_id` repetido e de execuções incompatíveis (protocolo, contrato, gerador, modo, commit, parâmetros de repetição e de tempo, entradas); execução interrompida só com `--allow-partial`, marcada PARCIAL (coluna `run_status`); as figuras usam as mesmas proteções | `78c5962`, `8ac115b` |
+| E20 | P1 | A documentação dizia que o runner implementava "30 s por repetição"; o limite é do processo inteiro | semântica documentada (CONTRATO 6.1); a nota da METODOLOGIA marca o requisito como parcial; D-08 com opções; repetições acima do orçamento contadas em `over_rep_budget` e acusadas pelo validador | `1e2839c`, `3bf98bd` |
+| E21 | P1 | Um Ctrl+C entre a gravação das linhas e a do log deixava a pasta incoerente (linhas sem log), e o validador novo a reprovaria | cada bloco é gravado com o SIGINT adiado (`defer_interrupt`) | `1e2839c`, `19160df` |
+| E22 | P2 | A mensagem de diretório repetido mostrava o caminho absoluto, que pode conter o nome do usuário (AGENTS.md) | a mensagem mostra o caminho como foi digitado | `8ac115b` |
+
+Validador antigo × novo nos cenários dos 10 testes novos (quantidade de erros
+encontrados; em negrito, adulterações aceitas sem erro pelo antigo):
+
+| Cenário | Antigo | Novo |
+|---|---|---|
+| execução íntegra | 0 | 0 |
+| configuração planejada sem dados | 1 (só a contagem: "23 de 24") | 1 |
+| linhas de uma configuração movidas para outra sessão | 3 (duplicatas e contagem) | 7 |
+| semente, perfil e repetição fora do plano | 8 | 16 |
+| ordem do manifesto trocada | **0** | 1 |
+| semente da ordem alterada | **0** | 1 |
+| log em posição diferente da planejada | **0** | 1 |
+| entrada retirada do plano | 8 | 9 |
+| SHA-256 adulterado em uma linha | 1 | 1 |
+| tempo divergente entre `aux.csv` e `raw.csv` | 1 | 1 |
+| aquecimento faltando no `aux.csv` | **0** | 1 |
+| interrompida, prefixo do plano (válida) | 0 | 0 |
+| interrompida, configuração faltando no meio | **0** | 1 |
+| `over_rep_budget` divergente (campo novo) | 0 | 1 |
+| repetição acima do orçamento, manifesto coerente | 0 | 0 (com aviso) |
+
+Com o validador antigo, 9 dos 10 testes falham: onde ele também reprova, a mensagem
+aponta um sintoma (contagem, entrada sem registro), não a causa. Com o novo, os 10
+passam.
+
+### 16.3 Timeout: o que o runner garante (item 6)
+
+- Há um único limite por processo (uma configuração em uma sessão):
+  `min(--timeout, (W + R) × --rep-budget + 10 s)`, contado desde o início do
+  processo. Com os padrões, 460 s.
+- Não existe limite individual por repetição. Uma repetição pode passar de 30 s
+  sem ser interrompida, ou ser interrompida antes de 30 s se as anteriores
+  consumiram o limite.
+- O "30 s por repetição" da METODOLOGIA fica **parcialmente atendido** (R21 = P).
+  As repetições acima do orçamento são contadas e acusadas, sem reclassificação; a
+  D-08 traz as opções (a) manter, (b) reclassificar depois e (c) limitar dentro
+  dos programas, com contrato `lob-bench/2`.
+
+### 16.4 Testes efetivamente realizados na revisão
+
+| # | Comando | Resultado real |
+|---|---|---|
+| T13 | suíte completa e `check_c_cpp.sh` em clone limpo de `f3e283a` | 65 testes OK (17,1 s); verificações sem falhas |
+| T14 | `tests/test_validate.py` com o validador de `f3e283a` e com o novo | antigo: 9 de 10 falham; novo: 10 de 10 OK (tabela da seção 16.2) |
+| T15 | mesma execução (1 sessão, 2 repetições por núcleo) informada duas vezes à análise de `f3e283a` | `samples = 4` por núcleo, sem aviso; a nova análise recusa |
+| T16 | SIGINT enviado dentro de `defer_interrupt`; controle negativo sem o adiamento | com adiamento, o bloco termina e o `KeyboardInterrupt` vem depois; sem, o bloco é cortado |
+| T17 | suíte completa em clone limpo de `8ac115b` (último commit de código), Python 3.13.18, 3.12.3 e 3.11.18 | 84 testes OK (18,7 s em 3.13.18); 3.12.3 e 3.11.18: OK com 2 pulados (NumPy e matplotlib ausentes); árvore limpa depois |
+| T18 | `bash scripts/check_c_cpp.sh` no mesmo clone | todas as verificações passaram; sanitizers do clang pulados com aviso (bibliotecas ausentes no ambiente) |
+| T19 | fumaça no mesmo clone: 6 perfis padrão, N = 20 e 40, 4 distribuições, semente 42, 2 sessões, W = 1, R = 2 | 192 processos, 384 repetições `ok`; validação aprovada (aviso: PILOTO); análise e 28 figuras |
+| T20 | mini piloto do tutorial (`c-O3` e `python`, N = 100 e 300) com validação, análise e figuras; depois, a mesma execução 2× e a combinação com T19 | 64 processos, 192 `ok`, tudo aprovado; as duas combinações recusadas com código 2 ("diretório informado mais de uma vez: out/mini-teste"; "conjuntos incompatíveis: ... parâmetro repetitions") |
+| T21 | `python3 -m bench.runner --machine-label doc-check --dry-run` | "limite do processo inteiro 460 s (não é limite por repetição)" |
+
+Os tempos de T19 e T20 **não são resultados**: ambiente virtualizado e N
+pequenos. Nada foi versionado.
+
+### 16.5 Publicação (item 8)
+
+- Push sem force: `git push -u origin audit/claude-engineering` criou a branch no
+  remoto em `8ac115b`.
+- PR #4 aberta para `main` pela API REST do GitHub: https://github.com/Lucas-Sperotto/logic-operations-benchmark/pull/4
+- Não houve merge. Nenhum revisor, rótulo ou política do repositório foi
+  alterado.
+- Este adendo e a matriz de rastreabilidade entram no commit seguinte ao da
+  abertura da PR.
+
+### 16.6 Pendências e veredictos
+
+- A PD1 passa a ser a revisão humana da PR #4 (P0).
+- A D-08 ganhou as opções (a), (b) e (c); a escolha entra na PD2.
+- Os veredictos da seção 12 não mudam. As correções reforçam a integridade dos
+  dados para o piloto, porque a análise agora só aceita execuções validadas.
+
+### 16.7 Registro do uso de IA nesta etapa
+
+Mesma ferramenta e modelo da seção 14.
+
+- **Tarefas:** verificações antes da publicação; correções do validador, da
+  análise e da documentação do timeout; testes; publicação da branch e abertura
+  da PR.
+- **Decisão humana:** o orientador autorizou explicitamente publicar a branch e
+  abrir a PR.
+- **Não foi feito:** merge, force push, alteração de políticas ou permissões,
+  coleta científica ou acesso ao Stargate.
