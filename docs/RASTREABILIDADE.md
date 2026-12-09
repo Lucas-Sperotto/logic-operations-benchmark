@@ -27,7 +27,7 @@ na auditoria (detalhes em `docs/audits/CLAUDE_ENGINEERING.md`).
 | R14 | Cópia nova por repetição; nada além do núcleo na região medida (METODOLOGIA) | EXPLICANDO_O_CODIGO | barreiras, unidade separada | revisão; `bench.instructions` | assembly inspecionado | C |
 | R15 | Validação integral: ordem e multiconjunto (METODOLOGIA) | CONTRATO | `memcmp`/`equals`/`==` com oráculo | testes cruzados | — | C |
 | R16 | C/C++: avisos e sanitizers separados da medição (AGENTS) | DIAGNOSTICO_DE_ERROS | `scripts/check_c_cpp.sh` | o próprio script | gcc/g++ ASan+UBSan OK; clang sem bibliotecas de sanitizer no ambiente | P (clang não verificado) |
-| R17 | Testes: vazio, iguais, negativos, limites, duplicados, inválidos, exaustivos, cruzados (AGENTS, PROMPTS A.3) | — | `tests/` | 64 testes | `Ran 64 tests ... OK` | C |
+| R17 | Testes: vazio, iguais, negativos, limites, duplicados, inválidos, exaustivos, cruzados (AGENTS, PROMPTS A.3) | — | `tests/` | 65 testes | `Ran 65 tests ... OK` | C |
 | R18 | Perfis -O0/-O3, JVM e Python registrados (METODOLOGIA) | profiles.py | `bench/profiles.py`, `bench/build.py` | `test_info` | `optimized` conferido | C (D-02) |
 | R19 | 5 aquecimentos, 10 repetições, ≥ 3 sessões (METODOLOGIA) | METODOLOGIA (notas) | padrões do runner | `test_runner` | — | C |
 | R20 | Piloto N = 100…3000; expansão só após avaliação (METODOLOGIA) | METODOLOGIA (notas) | limite + `--allow-large` | `test_refusals` | — | C |
