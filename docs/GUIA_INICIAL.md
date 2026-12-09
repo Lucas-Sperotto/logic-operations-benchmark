@@ -51,3 +51,16 @@ git commit -m "docs: diagnóstico inicial do benchmark"
 git push -u origin feat/primeiros-testes
 ```
 Crie docs/DIAGNOSTICO.md antes do git add (modelo em docs/MODELO_DIAGNOSTICO.md). Abra PR do fork para main do original. O orientador revisará. Não publique saídas com hostname, nome de usuário ou outras informações sensíveis. Consulte docs/ROTEIRO.md para próximas tarefas.
+
+## 7. Prepare as quatro linguagens
+```bash
+sudo apt update
+sudo apt install -y build-essential default-jdk
+gcc --version; g++ --version; javac -version; java -version
+python3 -m bench.build
+python3 -m unittest discover -s tests -v
+```
+`build-essential` instala gcc, g++ e make; `default-jdk` instala javac e java. `bench.build` compila os perfis em `build/` (pasta ignorada pelo Git) e confere cada executável com `--info` e `--self-test`. Os testes levam cerca de meio minuto, porque compilam e executam todas as linguagens; ferramentas ausentes aparecem como aviso, sem falha. Verificação extra de C/C++ (avisos, sanitizers e valgrind, fora da medição): `bash scripts/check_c_cpp.sh`.
+
+## 8. Continue pelo tutorial
+Siga [TUTORIAL_PROGRESSIVO.md](TUTORIAL_PROGRESSIVO.md): dez exemplos do papel ao mini piloto. Consulte, quando precisar, [CONTRATO.md](CONTRATO.md) (formato de entrada e saída), [EXPLICANDO_O_CODIGO.md](EXPLICANDO_O_CODIGO.md), [GLOSSARIO.md](GLOSSARIO.md), [GIT_E_IA.md](GIT_E_IA.md) e [DIAGNOSTICO_DE_ERROS.md](DIAGNOSTICO_DE_ERROS.md). Depois, escolha uma tarefa em [BACKLOG_ESTUDANTE.md](BACKLOG_ESTUDANTE.md).
