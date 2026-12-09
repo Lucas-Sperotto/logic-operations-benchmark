@@ -6,7 +6,7 @@
 - Sem paralelismo, bibliotecas de ordenação, redução adaptativa de passes ou alteração do contrato. Documentar representação e opções de compilação.
 
 ## Entrada
-Vetores de inteiros em [-1000000,1000000], no formato texto UTF-8: primeiro N, depois exatamente N inteiros separados por espaços ou novas linhas; sem cabeçalhos extras. Tamanho 0 válido em testes de correção. Para medições N >= 2. Valores crescentes/decrescentes distintos: 1..N ou N..1; limitar N a 1000000. Gerar aleatórios e repetidos uma única vez com script versionado e sementes explícitas (ex. 42, 43, 44), guardar arquivos/sha256 e reutilizar os mesmos bytes em todas as linguagens. Registrar gerador e versão; não confiar em PRNGs nativos distintos. Casos repetidos usam domínio pequeno, ex. [-8,8]. O manifesto deve registrar distribuição e semente quando aplicável.
+Vetores de inteiros em [-1000000,1000000], no formato texto ASCII (subconjunto de UTF-8), conforme CONTRATO.md: primeiro N, depois exatamente N inteiros separados por espaços ou novas linhas; sem cabeçalhos extras. Tamanho 0 válido em testes de correção. Para medições N >= 2. Valores crescentes/decrescentes distintos: 1..N ou N..1; limitar N a 1000000. Gerar aleatórios e repetidos uma única vez com script versionado e sementes explícitas (ex. 42, 43, 44), guardar arquivos/sha256 e reutilizar os mesmos bytes em todas as linguagens. Registrar gerador e versão; não confiar em PRNGs nativos distintos. Casos repetidos usam domínio pequeno, ex. [-8,8]. O manifesto deve registrar distribuição e semente quando aplicável.
 
 ## Perfis e controles
 C/C++ com -O0 e -O3 como perfis separados; Java com JVM e flags registradas; Python com implementação e versão registradas (CPython inicialmente). Usar tipos assinados de 32 bits quando disponíveis; Python int não é representação equivalente, declarar isso. Mesmo hardware, SO, núcleo e configuração de energia sempre que possível; execução exclusiva serial, afinidade registrada quando viável. Não misturar resultados de máquinas sem estratificação. Registrar CPU, RAM, SO/kernel, compiladores, runtimes, flags, commit e condições de execução. No Stargate usar um nó por comparação, sem trabalhos concorrentes e com autorização. Medições de hardware via perf são opcionais, fora do requisito mínimo; registrar disponibilidade, permissões e limitações.
@@ -14,8 +14,8 @@ C/C++ com -O0 e -O3 como perfis separados; Java com JVM e flags registradas; Pyt
 ## Medição
 - Usar relógio monotônico de tempo decorrido: clock_gettime(CLOCK_MONOTONIC) em C/Linux; steady_clock em C++; System.nanoTime em Java; perf_counter_ns em Python. Converter para ns.
 - Carregar, alocar/copiar vetor original, aquecer, validar e gravar resultados fora do intervalo de ordenação. Cada repetição recebe uma cópia nova da mesma entrada; consumir e validar o resultado fora da região medida para impedir eliminação indevida. Nunca cronometrar ordenação de vetor já modificado por uma execução anterior.
-- Executar piloto N=100, 300, 1000, 3000. Expandir para 10000 e acima somente após avaliar tempos; orçamento inicial sugerido de 30 s por repetição e 10 min por configuração. Timeouts registrados, não tratados como tempos concluídos. Não executar automaticamente os tamanhos históricos de milhões.
-- Começar com 5 aquecimentos e 10 repetições medidas em cada configuração; para JVM, avaliar estabilização e ajustar de modo documentado antes da coleta definitiva. Repetir em múltiplas sessões/processos independentes (mínimo proposto: 3). Para medidas muito curtas, usar N maior ou lotes de cópias novas, registrar a estratégia; nunca incluir cópia/validação na região medida sem mudar explicitamente a métrica.
+- Executar piloto N=100, 300, 1000, 3000. Expandir para 10000 e acima somente após avaliar tempos; orçamento indicativo de 30 s por repetição (sinalização, não interrupção individual) e limite de até 10 min por processo/configuração em cada sessão; ver D-08 e CONTRATO.md. Timeouts registrados, não tratados como tempos concluídos. Não executar automaticamente os tamanhos históricos de milhões.
+- Começar com 5 aquecimentos e 10 repetições medidas em cada configuração; para JVM, avaliar estabilização e ajustar de modo documentado antes da coleta definitiva. Repetir em múltiplas sessões/processos distintos (mínimo inicial proposto: 3). Processos distintos não garantem independência estatística; avaliar deriva e autocorrelação e dimensionar pelo piloto. Para medidas muito curtas, usar N maior ou lotes de cópias novas, registrar a estratégia; nunca incluir cópia/validação na região medida sem mudar explicitamente a métrica.
 - Variar a ordem dos perfis em blocos com semente registrada; guardar todas as amostras. Registrar falhas/timeout e não remover outliers sem justificativa predefinida.
 - Contadores de operações: executar versão instrumentada separada, não inserir contadores no núcleo cronometrado. Validar a contagem teórica e a equivalência dos resultados.
 
@@ -39,7 +39,7 @@ Aprovação do orientador: especificação, testes equivalentes, piloto, protoco
 
 ## Notas de implementação (auditoria de 2026-12-09) — não alteram o protocolo
 
-O texto acima não foi modificado. Esta seção registra **como** a infraestrutura
+O texto acima foi alinhado à interpretação de timeout e sessões na revisão integrada de 2026-12-09. Esta seção registra **como** a infraestrutura
 implementa cada item e quais interpretações ainda dependem de aprovação
 (`docs/DECISOES.md`).
 
