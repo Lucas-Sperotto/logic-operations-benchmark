@@ -208,5 +208,34 @@ class ValidatorPlanTests(unittest.TestCase):
         self.assertTrue(any("acima do orçamento" in w for w in warnings))
 
 
+    def test_truncated_or_extra_csv_fields(self):
+        for filename in ("raw.csv", "aux.csv"):
+            for suffix, alter in (("short", lambda line: line.rsplit(",", 1)[0]),
+                                  ("extra", lambda line: line + ",unexpected")):
+                run = self.copy(filename.replace(".", "-") + "-" + suffix)
+                path = run / filename
+                lines = path.read_text(encoding="utf-8").splitlines()
+                lines[1] = alter(lines[1])
+                path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+                self.assertError(run, "quantidade de campos inválida")
+
+    def test_extra_aux_repetition_and_invalid_time(self):
+        run = self.copy("aux-extra")
+        fields, rows = read_csv(run / "aux.csv")
+        row = next(r for r in rows if r["phase"] == "measure")
+        rows.append(dict(row, repetition="3"))
+        rows[0]["sort_ns"] = "-1"
+        write_csv(run / "aux.csv", fields, rows)
+        self.assertError(run, "repetição auxiliar fora")
+        self.assertError(run, "sort_ns inválido")
+
+    def test_empty_manifest_results(self):
+        run = self.copy("contagens-vazias")
+        manifest = self.manifest(run)
+        manifest["results"] = {}
+        self.save_manifest(run, manifest)
+        self.assertError(run, "contagens do manifesto")
+
+
 if __name__ == "__main__":
     unittest.main()
