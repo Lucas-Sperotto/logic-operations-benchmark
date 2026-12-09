@@ -59,3 +59,13 @@ relatório, seção 16): R17, R21, R23, R29, R30 e R37 revistos; R42 a R45 novos
 | R43 | Análise sem `run_id` duplicado, sem mistura de conjuntos incompatíveis e só com dados validados (pedido de publicação, item 5) | CONTRATO §6.2; APRESENTACAO_DADOS | `bench/analysis.py` (`load_runs`, `compatibility_signature`); `bench/plots.py` | `tests/test_analysis_guards.py` (7 testes) | em `f3e283a`, a mesma execução informada 2× gerava 4 amostras por núcleo em vez de 2; agora a análise recusa, com código 2 (também pela linha de comando) | C |
 | R44 | Documentação do timeout coerente com a implementação: limite por processo, não por repetição (pedido de publicação, item 6) | CONTRATO §6.1; DECISOES D-08; GLOSSARIO; DIAGNOSTICO_DE_ERROS; EXPLICANDO_O_CODIGO; METODOLOGIA (notas); AMEACAS_VALIDADE | docstring, `--help` e plano impresso pelo runner | revisão; R21 | `--dry-run` imprime "limite do processo inteiro 460 s (não é limite por repetição)" | C |
 | R45 | Falhas e interrupções registradas sem corromper os dados (PROMPTS A.4: testar falhas e limites) | CONTRATO §6; EXPLICANDO_O_CODIGO | `defer_interrupt`; status `interrupted` | `InterruptTests` (2 testes) | controle negativo: sem o adiamento, o Ctrl+C corta o bloco de gravação; execução interrompida validada como prefixo | C |
+
+## Adendo — revisão integrada de entrega
+
+| Verificação adicional | Evidência | Status |
+|---|---|---|
+| CSV com campos ausentes/excedentes; aux fora de faixa; contagens vazias | bench/validate.py e novos cenários em tests/test_validate.py | implementado; reexecução integral pendente |
+| Núcleos equivalentes nos seis perfis padrão | revisão estática e 72 verificações locais no patch original; hashes dos núcleos conferidos | verificado no escopo registrado |
+| Entrada progressiva e dependências opcionais | docs/COMECE_AQUI.md, requirements-analysis.txt | documentado; instalação limpa pendente |
+| Auditoria independente Gemini | metadados, sem leitura de código, testes ou fontes externas | parcial conceitual |
+| Gate de coleta definitiva | docs/REVISAO (ver docs/audits/REVISAO_INTEGRADA_20261209.md), DECISOES.md | NO-GO |
