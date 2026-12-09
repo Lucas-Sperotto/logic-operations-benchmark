@@ -23,7 +23,7 @@ Substitua SEU-USUARIO pelo login real. Clone cria uma cópia local; upstream apo
 
 ## 3. Primeira execução
 ```bash
-python3 -m unittest discover -s tests -v
+python3 -m unittest discover -s tests -p test_starter.py -v
 python3 -m starter.demo
 python3 -m starter.demo --n 100 --distribution descending --repetitions 5
 ```
@@ -60,7 +60,7 @@ gcc --version; g++ --version; javac -version; java -version
 python3 -m bench.build
 python3 -m unittest discover -s tests -v
 ```
-`build-essential` instala gcc, g++ e make; `default-jdk` instala javac e java. `bench.build` compila os perfis em `build/` (pasta ignorada pelo Git) e confere cada executável com `--info` e `--self-test`. Os testes levam cerca de meio minuto, porque compilam e executam todas as linguagens; ferramentas ausentes aparecem como aviso, sem falha. Verificação extra de C/C++ (avisos, sanitizers e valgrind, fora da medição): `bash scripts/check_c_cpp.sh`.
+`build-essential` instala gcc, g++ e make; `default-jdk` instala javac e java. `bench.build` compila os perfis em `build/` (pasta ignorada pelo Git) e confere cada executável com `--info` e `--self-test`. A duração dos testes depende da máquina. Ferramentas ausentes aparecem como aviso; testes passando com perfis pulados não comprovam todas as linguagens. Confira se C/C++/Java/Python foram realmente executados. Rust é opcional (rustc >= 1.66 para black_box estável). Para figuras, instale opcionalmente `python3-venv`, crie `python3 -m venv .venv`, ative com `source .venv/bin/activate` e execute `python3 -m pip install -r requirements-analysis.txt`; registre `python3 -m pip freeze` no diagnóstico (revise caminhos pessoais). As faixas são propostas, não lockfile. Verificação extra de C/C++ (avisos, sanitizers e valgrind, fora da medição): `bash scripts/check_c_cpp.sh`.
 
 ## 8. Continue pelo tutorial
 Siga [TUTORIAL_PROGRESSIVO.md](TUTORIAL_PROGRESSIVO.md): dez exemplos do papel ao mini piloto. Consulte, quando precisar, [CONTRATO.md](CONTRATO.md) (formato de entrada e saída), [EXPLICANDO_O_CODIGO.md](EXPLICANDO_O_CODIGO.md), [GLOSSARIO.md](GLOSSARIO.md), [GIT_E_IA.md](GIT_E_IA.md) e [DIAGNOSTICO_DE_ERROS.md](DIAGNOSTICO_DE_ERROS.md). Depois, escolha uma tarefa em [BACKLOG_ESTUDANTE.md](BACKLOG_ESTUDANTE.md).
