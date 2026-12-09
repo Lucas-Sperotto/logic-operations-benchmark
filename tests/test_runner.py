@@ -8,11 +8,15 @@ import contextlib
 import csv
 import io
 import json
+import os
 import shutil
+import signal
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from bench import runner
 from bench.counts import inversions
@@ -189,6 +193,57 @@ class EndToEndTests(unittest.TestCase):
             self.assertTrue(any("comparisons" in e for e in errors), errors)
             # Não sobrescreve uma execução existente.
             self.assertEqual(quiet(runner.run, args)[0], 2)
+
+
+class InterruptTests(unittest.TestCase):
+    """Ctrl+C: o bloco em gravação termina inteiro e a execução fica como prefixo válido."""
+
+    @unittest.skipUnless(os.name == "posix" and hasattr(signal, "pthread_sigmask"), "requer POSIX")
+    def test_ctrl_c_is_deferred_until_block_is_written(self):
+        events = []
+        previous = signal.signal(signal.SIGINT, signal.default_int_handler)
+        try:
+            with self.assertRaises(KeyboardInterrupt):
+                with runner.defer_interrupt():
+                    signal.pthread_kill(threading.get_ident(), signal.SIGINT)
+                    events.append("bloco gravado")  # o sinal não corta o bloco no meio
+        finally:
+            signal.signal(signal.SIGINT, previous)
+        self.assertEqual(events, ["bloco gravado"])
+
+    def test_interrupted_run_is_valid_prefix_and_analysis_needs_allow_partial(self):
+        from bench.analysis import AnalysisError, load_runs, summarize
+        real_execute = runner.execute
+        calls = {"n": 0}
+
+        def interrupting_execute(command, timeout):
+            calls["n"] += 1
+            if calls["n"] == 2:  # Ctrl+C durante o segundo processo do plano
+                raise KeyboardInterrupt
+            return real_execute(command, timeout)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            args = ["--machine-label", "teste", "--run-id", "interrompida", "--out-dir", str(root),
+                    "--build-root", str(root / "build"), "--profiles", "python", "--sizes", "6",
+                    "--distributions", "descending", "--warmup", "0", "--repetitions", "2",
+                    "--sessions", "2"]
+            with mock.patch.object(runner, "execute", interrupting_execute), \
+                    contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                code = runner.run(args)
+            run = root / "interrompida"
+            self.assertEqual(code, 130)
+            manifest = json.loads((run / "run_manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(manifest["status"], "interrupted")
+            self.assertEqual(manifest["results"]["ok"], 2)  # só o primeiro processo (2 repetições)
+            errors, _ = validate_run(run)
+            self.assertEqual(errors, [])
+            with self.assertRaises(AnalysisError):
+                load_runs([run])
+            rows, manifests = load_runs([run], allow_partial=True)
+            summaries = summarize(rows, manifests)
+            self.assertEqual(len(summaries), 1)
+            self.assertEqual(summaries[0]["run_status"], "interrupted")
 
 
 if __name__ == "__main__":
