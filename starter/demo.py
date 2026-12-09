@@ -1,6 +1,7 @@
 """Piloto didático limitado. Execute python3 -m starter.demo --help."""
 import argparse
 import csv
+import os
 import random
 import sys
 from time import perf_counter_ns
@@ -8,6 +9,23 @@ from time import perf_counter_ns
 from .kernels import classic, fixed
 
 FIELDS = ("kernel", "n", "distribution", "seed", "repetition", "sort_ns", "comparisons", "expected_writes")
+
+
+def bounded_int(low, high):
+    """Cria um conversor para argparse que aceita apenas inteiros em [low, high].
+
+    Substitui choices=range(...), que listava todos os valores permitidos
+    (quase mil números) na mensagem de erro.
+    """
+    def convert(text):
+        try:
+            value = int(text)
+        except ValueError:
+            raise argparse.ArgumentTypeError(f"esperado inteiro entre {low} e {high}, recebido {text!r}")
+        if not low <= value <= high:
+            raise argparse.ArgumentTypeError(f"esperado inteiro entre {low} e {high}, recebido {value}")
+        return value
+    return convert
 
 
 def make_input(n, distribution, seed):
@@ -51,14 +69,22 @@ def run(n, distribution, seed, repetitions):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--n", type=int, default=100, choices=range(2, 1001), metavar="2..1000")
+    p.add_argument("--n", type=bounded_int(2, 1000), default=100, metavar="2..1000")
     p.add_argument("--distribution", choices=("ascending", "descending", "random", "repeated"), default="descending")
     p.add_argument("--seed", type=int, default=42)
-    p.add_argument("--repetitions", type=int, default=3, choices=range(1, 11), metavar="1..10")
+    p.add_argument("--repetitions", type=bounded_int(1, 10), default=3, metavar="1..10")
     args = p.parse_args()
     writer = csv.DictWriter(sys.stdout, fieldnames=FIELDS, lineterminator="\n")
-    writer.writeheader()
-    writer.writerows(run(args.n, args.distribution, args.seed, args.repetitions))
+    try:
+        writer.writeheader()
+        writer.writerows(run(args.n, args.distribution, args.seed, args.repetitions))
+        sys.stdout.flush()
+    except BrokenPipeError:
+        # Ex.: "python3 -m starter.demo | head". O leitor fechou o pipe; encerramos
+        # sem traceback, conforme a recomendação da documentação do Python.
+        devnull = os.open(os.devnull, os.O_WRONLY)
+        os.dup2(devnull, sys.stdout.fileno())
+        sys.exit(1)
 
 
 if __name__ == "__main__":

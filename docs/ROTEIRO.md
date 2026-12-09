@@ -24,15 +24,19 @@ git switch -c feat/diagnostico-inicial
 - [ ] Executar piloto controlado, elaborar gráficos e submeter protocolo ao orientador.
 - [ ] Coleta definitiva e análise; redigir relatório/TCC, limitações e instruções de reprodução.
 
-## Organização sugerida (a implementar pelo aluno)
+### Situação após a auditoria de engenharia (2026-12-09)
+A auditoria entregou a infraestrutura dos itens "Contrato", "Implementar CLASSIC e FIXED em C", "Replicar em C++, Java e Python" e "Automatizar execução e coleta" (ver [auditoria](audits/CLAUDE_ENGINEERING.md)). As caixas acima continuam desmarcadas de propósito: cada item só conta como concluído depois que o aluno revisar, executar, compreender e defender o código. O piloto, a revisão bibliográfica, a coleta e a análise continuam sendo trabalho do aluno; tarefas pequenas em [BACKLOG_ESTUDANTE.md](BACKLOG_ESTUDANTE.md) e decisões em aberto em [DECISOES.md](DECISOES.md).
+
+## Organização (implementada na auditoria de 2026-12-09)
 ```text
-src/c/  src/cpp/  src/java/  src/python/
-scripts/
+src/c/  src/cpp/  src/java/  src/python/  src/rust/ (experimental)
+bench/            ferramentas: contrato, entradas, contagens, build, runner, validação, análise
+scripts/          verificações de C/C++ fora da medição
 tests/fixtures/
-docs/
-out/<run_id>/
+docs/             inclusive docs/audits/
+out/<run_id>/     resultados locais (ignorados pelo Git)
 ```
-Preservar os arquivos históricos até que a migração seja revisada. Não confundir documentação proposta com código já implementado.
+Preservar os arquivos históricos até que a migração seja revisada (decisão D-11). Não confundir documentação proposta com código já implementado.
 
 ## Critérios de aceite da primeira PR
 Inventário real, explicação correta da diferença entre comparação, troca e aritmética, descrição das duas variantes, plano de testes e ferramentas disponíveis. Alterações pequenas, revisáveis, sem resultados inventados. O aluno deve compreender e explicar todo código produzido, inclusive com apoio de IA, e registrar o uso dessas ferramentas.

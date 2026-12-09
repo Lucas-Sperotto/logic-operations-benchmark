@@ -17,3 +17,6 @@ python3 -m starter.summarize demo.csv
 Resultado: 4 testes unittest passaram (fixtures, exaustivo, demo, limites). O exaustivo cobre 3280 vetores de comprimentos 0..7 sobre {-1,0,1}, para cada um dos dois núcleos; os oito fixtures são verificados separadamente. CSV: cabeçalho mais 10 amostras; sumarizador retornou 5 amostras para cada núcleo. Tempos locais não foram publicados por não seguirem o protocolo científico completo.
 
 Limites: sem clone integral, sem auditoria independente, sem CI, sem validação de C/C++/Java novos, sem experimentos definitivos ou no Stargate. Contagem esperada no demo é teórica; instrumentação separada da contagem real ainda pendente. Aprovação pedagógica do orientador e auditorias precedem coleta definitiva.
+
+> Registro histórico preservado. A validação seguinte, com as implementações em
+> C, C++, Java, Python e Rust, está em `docs/audits/CLAUDE_ENGINEERING.md` (2026-12-09).
