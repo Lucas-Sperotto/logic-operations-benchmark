@@ -1,4 +1,4 @@
-# Decisões pendentes (para o orientador)
+# Decisões de pesquisa — preparação do piloto
 
 Questões científicas ou de escopo que a auditoria de 2026-12-09 **não decidiu
 sozinha**. Para cada uma: o estado atual do código, as alternativas e uma
@@ -21,6 +21,30 @@ recomendação. O status só muda com decisão registrada do orientador (data e 
 | D-13 | Conversão bool→int na tabela de operações | coluna mantida como "comparação materializada como 0/1" | remover; fundir com a comparação | manter, com a nota de que em C ela não existe (x > y já é int) e em Java é uma expressão condicional |
 | D-14 | Sessões independentes | 3 sessões no mesmo processo de execução do runner | sessões em dias ou reinicializações diferentes | ao menos 3 sessões em momentos distintos na coleta definitiva |
 | D-15 | Sementes e distribuições | `random` e `repeated` com sementes 42, 43, 44; `repeated` em [-8, 8] | outras sementes; outras distribuições (quase ordenada) | manter no piloto |
+
+## Disposição provisória para a versão de entrada (2026-12-09)
+
+O orientador solicitou integração para iniciar o trabalho. A revisão integrada adota as seguintes opções **provisórias de engenharia**, sem declarar protocolo científico congelado nem aprovação individual do orientador para coleta:
+
+| ID | Disposição para estudo e preparação |
+|---|---|
+| D-01 | C, C++, Java, Python padrão; Rust experimental |
+| D-02 | -O0/-O3 sem LTO ou -march=native |
+| D-03 | Permitir otimizações; registrar assembly quando investigado |
+| D-04 | Manter int(x > y) por enquanto; estudo comparativo I3 antes da coleta |
+| D-05 | JVM padrão; analisar warm-up e GC no piloto |
+| D-06 | Fases auxiliares separadas, sem comparação direta entre linguagens |
+| D-07 | Sinalizar mediana abaixo de 100 µs, decidir no piloto |
+| D-08 | Opção (a): limite por processo, sinalizar 30 s sem reclassificar; reavaliar com piloto |
+| D-09 | Blocos aleatorizados |
+| D-10 | Domínio conservador [-10^6, 10^6] |
+| D-11 | Sinalizar legado; mover em PR própria para evitar quebra de caminhos históricos |
+| D-12 | CI rápida como proposta; não ativada nesta integração |
+| D-13 | Materialização 0/1 separada e explicada por linguagem |
+| D-14 | Sessões em processos novos, em momentos distintos para coleta; não pressupor independência |
+| D-15 | Manter sementes e distribuições inicialmente |
+
+O aluno deve discutir D-04, D-05, D-07, D-08 e D-14 com base no piloto. Registrar deliberação humana e versão congelada antes da coleta.
 
 ## Exemplo de CI apenas com testes rápidos (D-12)
 
