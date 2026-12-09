@@ -46,3 +46,7 @@ python3 -m bench.plots out/<run_id>         # derived/figures/*.png (requer matp
   cada linha do resumo continua identificada por `run_id` e `machine_label`;
   execução interrompida exige `--allow-partial` e sai marcada PARCIAL
   (coluna `run_status`).
+
+## Interpretação científica antes da coleta
+
+As medidas dentro de uma sessão são repetidas, não necessariamente independentes. Os resumos atuais são descritivos e não implementam inferência de equivalência. Estudar a dispersão entre sessões e a ordem temporal; decidir tamanho amostral pela precisão pretendida. IC que contém zero (diferença) ou um (razão) não prova equivalência. Se houver hipótese de equivalência, fixar margem prática antes da coleta e usar teste/IC apropriado por sessão. Não agregar razões de células heterogêneas; se houver uma síntese multiplicativa futura, justificar pesos, pareamento e média geométrica. Reportar contagens de instruções separadamente de tempos e nunca deduzir a taxa de falhas de predição a partir da proporção de trocas. A diferença entre perfis inclui compilador, runtime e representação, não só linguagem.
