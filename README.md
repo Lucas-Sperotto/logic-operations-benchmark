@@ -5,6 +5,11 @@ Benchmark de ordenação em diferentes linguagens de programação — continuid
 **Estado (2026-12-09):** infraestrutura de pesquisa implementada e testada — núcleos CLASSIC e FIXED em C, C++, Java e Python (Rust experimental), contrato comum de entrada e saída, gerador reproduzível de entradas, runner de piloto, validação, análise e gráficos. **Não há resultados comparativos novos**: nenhum piloto ou coleta foi executado, e a coleta definitiva depende da aprovação do protocolo pelo orientador. Auditoria completa em [docs/audits/CLAUDE_ENGINEERING.md](docs/audits/CLAUDE_ENGINEERING.md).
 
 ## Comece aqui
+**Primeira semana:** siga apenas [COMECE_AQUI.md](docs/COMECE_AQUI.md). Comece com Python e um vetor pequeno; não tente ler toda a documentação de uma vez.
+
+**Liberação:** fork, estudo e testes locais autorizados; piloto condicionado à validação local e aprovação; coleta científica definitiva não autorizada. Consulte a [revisão integrada](docs/audits/REVISAO_INTEGRADA_20261209.md) para evidências e limitações.
+
+### Referências para as etapas seguintes
 - [Guia inicial passo a passo](docs/GUIA_INICIAL.md) e [tutorial progressivo](docs/TUTORIAL_PROGRESSIVO.md): ambiente, fork, testes e primeiros experimentos.
 - [Como o código funciona](docs/EXPLICANDO_O_CODIGO.md), [contrato das implementações](docs/CONTRATO.md) e [glossário](docs/GLOSSARIO.md).
 - [Git, pull requests e agentes de IA](docs/GIT_E_IA.md) e [diagnóstico de erros comuns](docs/DIAGNOSTICO_DE_ERROS.md).
@@ -24,7 +29,7 @@ python3 -m bench.build                            # compila os perfis padrão em
 python3 -m bench.runner --machine-label meu-pc --dry-run   # mostra o plano do piloto, sem executar
 ```
 
-Sem dependências externas além dos compiladores; `matplotlib` é opcional (gráficos). Para executar um piloto, validar e analisar, siga o [tutorial](docs/TUTORIAL_PROGRESSIVO.md). A demonstração didática original continua disponível:
+O núcleo, runner e testes básicos usam a biblioteca padrão Python. Para gráficos e verificações estatísticas opcionais, crie um ambiente virtual e instale `python3 -m pip install -r requirements-analysis.txt` (veja o guia). Para executar um piloto, validar e analisar, siga o [tutorial](docs/TUTORIAL_PROGRESSIVO.md). A demonstração didática original continua disponível:
 
 ```bash
 python3 -m starter.demo --n 100 --distribution descending --repetitions 3
@@ -54,7 +59,7 @@ Fontes de 2024 preservadas sem alteração: `bubble_sort_benchmark.c`, `bubble_s
 **Atenção:** os programas históricos não implementam o protocolo. Têm tamanhos padrão até dez milhões de elementos (quase 50 trilhões de comparações em uma execução), medem tempo de CPU (`clock()`) ou relógio não monotônico (`time.time()`), e a validação de monotonicidade não prova preservação do multiconjunto. Não execute esses programas e não use os resultados históricos como evidência comparativa. Defeitos encontrados estão listados na auditoria.
 
 ## Contribuição
-Faça fork, crie branch de trabalho e abra pull request conforme o [roteiro](docs/ROTEIRO.md) e o guia de [Git e IA](docs/GIT_E_IA.md). Preserve o legado durante a migração. Resultados brutos, versões, parâmetros, hashes, falhas e condições experimentais são registrados automaticamente pelo runner em `out/<run_id>/`. A coleta definitiva depende de aprovação do protocolo após testes e piloto.
+Faça fork, crie branch de trabalho e abra pull request conforme o [roteiro](docs/ROTEIRO.md) e o guia de [Git e IA](docs/GIT_E_IA.md). O legado está sinalizado na raiz e deve permanecer intacto até uma migração revisada. Resultados brutos, versões, parâmetros, hashes, falhas e condições experimentais são registrados automaticamente pelo runner em `out/<run_id>/`. A coleta definitiva depende de aprovação do protocolo após testes e piloto.
 
 ## Licença
 [MIT](LICENSE). Consulte também [sorting-algorithms-c](https://github.com/Lucas-Sperotto/sorting-algorithms-c) para referência algorítmica.
