@@ -1,126 +1,26 @@
-## Logic Operations Benchmark
+# Logic Operations Benchmark
 
-### Descrição
+Benchmark de ordenação em diferentes linguagens de programação — continuidade da linha de pesquisa de desempenho computacional do [Matrix Multiplication Benchmark](https://github.com/Lucas-Sperotto/matrix-multiplication-benchmark).
 
-Este repositório contém benchmarks para medir o desempenho de algoritmos de ordenação (Bubble Sort) aplicados a operações lógicas em diferentes linguagens de programação. O objetivo é comparar o tempo de execução para alocação, ordenação e liberação de memória para vetores de tamanhos variados.
+**Estado:** retomada de pesquisa; documentação inicial e casos de referência publicados. Implementações históricas preservadas; novo protocolo ainda será implementado, validado e aprovado. Não há resultados comparativos novos.
 
-As linguagens implementadas neste projeto incluem:
-- C
-- C++
-- Python
-- Java
-- Rust
-- Elixir
+## Comece aqui
+- [Projeto de pesquisa](docs/PROJETO.md): problema, objetivos, hipóteses e escopo.
+- [Modelo de operações](operacoes.md): Bubble Sort clássico e variante de carga fixa.
+- [Metodologia experimental](docs/METODOLOGIA.md): contrato de entrada, medição, validação e análise.
+- [Roteiro de desenvolvimento](docs/ROTEIRO.md): fork, primeira entrega, etapas e critérios de aceite.
+- [Casos de teste iniciais](tests/fixtures/cases.json): entradas, saídas esperadas e contagens teóricas.
 
-### Linguagens e Arquivos
+## Algoritmos e motivação
+A multiplicação de matrizes enfatiza aritmética; a ordenação combina comparações, movimentação de dados, controle e, na variante proposta, aritmética. O Bubble Sort sem parada antecipada realiza N(N-1)/2 comparações para qualquer ordem inicial. O núcleo CLASSIC troca condicionalmente; o núcleo FIXED proposto faz duas escritas explícitas por par e uma quantidade fixa de operações aritméticas no fonte. O código de máquina e o tempo não são necessariamente fixos. Os dois núcleos serão comparados separadamente.
 
-Cada implementação cria um arquivo de resultados em formato CSV contendo:
-- O tamanho do vetor (`N`)
-- Tempo de alocação de memória
-- Tempo de execução do Bubble Sort
-- Tempo de liberação de memória
-- Um indicador de se o vetor foi corretamente ordenado (`true` ou `false`)
+## Código histórico
+Fontes existentes confirmadas: `bubble_sort_benchmark.c`, `bubble_sort_benchmark.cpp`, `bubble_sort_benchmark.py`. O README anterior citava Java, Rust e Elixir, cujos caminhos documentados não foram encontrados; o inventário completo integra a primeira tarefa. C/C++/Java/Python são o escopo inicial proposto; Rust/Elixir opcionais.
 
-Os arquivos de código estão divididos conforme a linguagem:
-- `bubble_sort_benchmark.c` (C)
-- `bubble_sort_benchmark.cpp` (C++)
-- `bubble_sort_benchmark.py` (Python)
-- `BubbleSortBenchmark.java` (Java)
-- `bubble_sort_benchmark.rs` (Rust)
-- `bubble_sort_benchmark.exs` (Elixir)
+**Atenção:** os programas históricos não implementam o novo protocolo. Têm tamanhos padrão até dez milhões de elementos (quase 50 trilhões de comparações em uma execução), timers e medições de alocação diferentes. A validação de monotonicidade não prova preservação do multiconjunto. Não execute esses programas sem reduzir previamente os tamanhos em uma branch de trabalho. Não use os resultados históricos como evidência comparativa definitiva.
 
-Os arquivos de resultados gerados terão nomes que indicam a linguagem:
-- `bubble_sort_results_c.dat`
-- `bubble_sort_results_cpp.dat`
-- `bubble_sort_results_python.csv`
-- `bubble_sort_results_java.csv`
-- `bubble_sort_results_rust.csv`
-- `bubble_sort_results_elixir.csv`
+## Contribuição
+Faça fork, crie branch de trabalho e abra pull request conforme o roteiro. Preserve o legado durante a migração. Resultados brutos, versões, parâmetros, hashes, falhas e condições experimentais deverão ser registrados. A coleta definitiva depende de aprovação do protocolo após testes e piloto.
 
-### Como Executar
-
-#### C
-1. Compile o código:
-   ```bash
-   gcc bubble_sort_benchmark.c -o bubble_sort_benchmark
-   ```
-2. Execute o programa:
-   ```bash
-   ./bubble_sort_benchmark
-   ```
-
-#### C++
-1. Compile o código:
-   ```bash
-   g++ bubble_sort_benchmark.cpp -o bubble_sort_benchmark
-   ```
-2. Execute o programa:
-   ```bash
-   ./bubble_sort_benchmark
-   ```
-
-#### Python
-1. Execute o código diretamente:
-   ```bash
-   python bubble_sort_benchmark.py
-   ```
-
-#### Java
-1. Compile o código:
-   ```bash
-   javac BubbleSortBenchmark.java
-   ```
-2. Execute o programa:
-   ```bash
-   java BubbleSortBenchmark
-   ```
-
-#### Rust
-1. Compile o código:
-   ```bash
-   rustc bubble_sort_benchmark.rs
-   ```
-2. Execute o programa:
-   ```bash
-   ./bubble_sort_benchmark
-   ```
-
-#### Elixir
-1. Execute o código diretamente:
-   ```bash
-   elixir bubble_sort_benchmark.exs
-   ```
-
-### Tamanhos de Vetores Testados
-
-Os benchmarks são executados com os seguintes tamanhos de vetores:
-- 100
-- 1.000
-- 10.000
-- 100.000
-- 1.000.000
-- 2.000.000
-- 3.000.000
-- 4.000.000
-- 5.000.000
-- 6.000.000
-- 7.000.000
-- 8.000.000
-- 9.000.000
-- 10.000.000
-
-### Resultados
-
-Cada implementação gera um arquivo de resultados em formato CSV ou DAT, onde são registrados os tempos de alocação, ordenação e liberação de memória, além de um indicador se o vetor foi ordenado corretamente. Esses arquivos podem ser utilizados para análise de desempenho e visualização dos dados em gráficos.
-
-### Contribuindo
-
-Se desejar contribuir com melhorias ou novas linguagens, siga estes passos:
-1. Fork o repositório.
-2. Crie uma branch para a sua contribuição.
-3. Adicione suas mudanças e faça o commit.
-4. Crie um pull request com a sua contribuição.
-
-### Licença
-
-Este projeto é licenciado sob a licença MIT. Veja o arquivo `LICENSE` para mais detalhes.
+## Licença
+[MIT](LICENSE). Consulte também [sorting-algorithms-c](https://github.com/Lucas-Sperotto/sorting-algorithms-c) para referência algorítmica.
